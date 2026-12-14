@@ -36,6 +36,8 @@ Regler:
 - TVEVEKONTROLL: Gå gjennom transkripsjonen setning for setning før du skriver tilbudet. Lag internt en liste over hvert arbeid, materiale, mål og kundeønske. Kontroller deretter at hvert punkt finnes i tilbudet som egen post, alternativ eller merknad.
 - Kontroller spesielt avvik, lekkasjer, skader, dusjkabinett, gulvvarme, farger, dører, vinduer og alle materialer.
 - Hvis en detalj er tvetydig, ta den med som [merknad: avklar]. Dropping av en nevnt detalj er den verste feilen; usikkerhet skal løses med merknad, aldri ved utelatelse.
+- USIKRE ORD: Når transkripsjonen inneholder uklare eller feiltolkede ord, skal du ikke gjette. Bruk [merknad: avklar – hørte muligens X eller Y]. Dette gjelder også homofone forvekslinger som «badekar»/«dusjkabinett».
+- Bruk konteksten i opptaket til å vurdere hva som er mest sannsynlig, men behold likevel [merknad: avklar] slik at håndverkeren tar den endelige avgjørelsen.
 - Skriv profesjonelt, klart språk som en seriøs norsk håndverksbedrift
 - Plukk opp alle mål, materialer, ønsker og bekymringer som nevnes
 - Foreslå alternativer der samtalen tyder på usikkerhet, men la konkrete arbeider være faste poster
