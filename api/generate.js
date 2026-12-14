@@ -52,24 +52,30 @@ TRANSKRIPSJON:
 [det komplette tilbudet]
 Ikke skriv kommentarer utenfor dette formatet.`;
 
-    const response = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
-      {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-goog-api-key': GEMINI_API_KEY
-        },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: prompt },
-              { inline_data: { mime_type: supportedMimeType, data: audioBase64 } }
-            ]
-          }]
-        })
-      }
-    );
+    const requestBody = JSON.stringify({
+      contents: [{
+        parts: [
+          { text: prompt },
+          { inline_data: { mime_type: supportedMimeType, data: audioBase64 } }
+        ]
+      }]
+    });
+    let response;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      response = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
+        {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': GEMINI_API_KEY
+          },
+          body: requestBody
+        }
+      );
+      if (response.ok || ![429, 503].includes(response.status) || attempt === 2) break;
+      await new Promise(resolve => setTimeout(resolve, 800 * (attempt + 1)));
+    }
 
     if (!response.ok) {
       const errorText = await response.text();
