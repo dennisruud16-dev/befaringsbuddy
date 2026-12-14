@@ -43,7 +43,12 @@ Regler:
 - Ved usikkerhet om priser: bruk [kr]-plassholder håndverkeren fyller inn
 - Ignorer small talk, men behold alle fagrelevante observasjoner
 
-Svar KUN med tilbudet, ingen kommentarer før eller etter.`;
+Svar i nøyaktig dette formatet:
+TRANSKRIPSJON:
+[full transkripsjon på norsk]
+---TILBUD---
+[det komplette tilbudet]
+Ikke skriv kommentarer utenfor dette formatet.`;
 
     const response = await fetch(
       'https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
@@ -71,17 +76,20 @@ Svar KUN med tilbudet, ingen kommentarer før eller etter.`;
     }
 
     const data = await response.json();
-    const offerText = data.candidates?.[0]?.content?.parts
+    const generatedText = data.candidates?.[0]?.content?.parts
       ?.map(part => part.text || '')
       .join('')
-      .replace(/\*\*/g, '')
       .trim();
 
-    if (!offerText) {
+    if (!generatedText) {
       return res.status(502).json({ error: 'Gemini returnerte ikke et tilbud' });
     }
 
-    return res.status(200).json({ offer: offerText });
+    const [transcriptSection, offerSection] = generatedText.split('---TILBUD---');
+    const transcript = (transcriptSection || '').replace(/^TRANSKRIPSJON:\s*/i, '').trim();
+    const offerText = (offerSection || generatedText).replace(/\*\*/g, '').trim();
+
+    return res.status(200).json({ offer: offerText, transcript });
   } catch (err) {
     console.error('API-feil:', err);
     return res.status(500).json({ error: 'Intern feil ved generering av tilbud' });
