@@ -33,6 +33,9 @@ Regler:
 - Utsteder: [Firmanavn] (bruk denne plassholderen, aldri BefaringsBuddy)
 - Struktur: tittel, kunde/dato, oversikt over arbeid, nummererte poster med beskrivelse og pris ([kr]-plassholder der opplysning mangler), estimert tidsbruk, hva som er inkludert/ikke inkludert, betalingsbetingelser (50% ved oppstart), gyldighet 30 dager
 - VIKTIG: ETHVERT konkret arbeid som nevnes i opptaket (dører, vinduer, reparasjoner eller annet) MÅ ha sin egen post eller tydelig merknad. Glem ingenting som er sagt – gjennomgå transkripsjonen post for post før du skriver tilbudet.
+- TVEVEKONTROLL: Gå gjennom transkripsjonen setning for setning før du skriver tilbudet. Lag internt en liste over hvert arbeid, materiale, mål og kundeønske. Kontroller deretter at hvert punkt finnes i tilbudet som egen post, alternativ eller merknad.
+- Kontroller spesielt avvik, lekkasjer, skader, dusjkabinett, gulvvarme, farger, dører, vinduer og alle materialer.
+- Hvis en detalj er tvetydig, ta den med som [merknad: avklar]. Dropping av en nevnt detalj er den verste feilen; usikkerhet skal løses med merknad, aldri ved utelatelse.
 - Skriv profesjonelt, klart språk som en seriøs norsk håndverksbedrift
 - Plukk opp alle mål, materialer, ønsker og bekymringer som nevnes
 - Foreslå alternativer der samtalen tyder på usikkerhet, men la konkrete arbeider være faste poster
