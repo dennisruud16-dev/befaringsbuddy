@@ -32,6 +32,11 @@
       box-shadow: 0 4px 20px rgba(0,0,0,0.1); white-space: pre-wrap;
       line-height: 1.6; color: #1a1a2e; font-size: 15px;
     }
+    #reviewWarning { display: none; max-width: 640px; width: 100%; margin-top: 20px; padding: 16px 20px; border-radius: 12px; background: #fff3cd; border: 1px solid #f0c36d; color: #664d03; line-height: 1.5; }
+    #checklist { display: none; max-width: 640px; width: 100%; margin-top: 14px; padding: 16px 20px; background: white; border-radius: 12px; color: #444; line-height: 2; }
+    #checklist label { display: block; cursor: pointer; }
+    .review-mark { background: #ffe58f; border-radius: 3px; padding: 1px 3px; }
+    #copyBtn:disabled { opacity: .45; cursor: not-allowed; }
     #transcript {
       display: none; max-width: 640px; width: 100%; margin: 16px auto 0;
       padding: 20px; background: #f0f0f0; border-radius: 12px; color: #777;
@@ -54,8 +59,15 @@
   <div id="timer">00:00</div>
   <div id="status">Trykk for å starte opptaket mens du går på befaring</div>
 
+  <div id="reviewWarning"><strong>⚠️ LES GJENNOM FØR DU SENDER</strong><br>Alle gule felt må fylles ut eller kontrolleres. Lyden er tolket så godt som mulig – men du er den eneste som vet hvordan befaringen faktisk var. Sjekk spesielt mengder, mål og løsninger.</div>
   <div id="offer"></div>
   <div id="transcript"></div>
+  <div id="checklist">
+    <strong>Sjekkliste før sending</strong>
+    <label><input type="checkbox"> Alle gule felt er fylt ut eller kontrollert</label>
+    <label><input type="checkbox"> Priser er kontrollert mot prislisten min</label>
+    <label><input type="checkbox"> Løsningene stemmer med det kunden ba om</label>
+  </div>
   <div style="display:none" id="offerActions">
     <button id="copyBtn">📄 Kopier tilbudet</button>
     <button id="newBtn">🔄 Nytt opptak</button>
@@ -117,12 +129,16 @@
         });
         if (!res.ok) throw new Error(await res.text());
         const data = await res.json();
-        offer.textContent = data.offer;
+        offer.innerHTML = highlightReviewFields(data.offer || '');
+        offer.contentEditable = 'true';
         offer.style.display = 'block';
+        document.getElementById('reviewWarning').style.display = 'block';
         const transcript = document.getElementById('transcript');
-        transcript.textContent = 'Transkripsjon:\n' + (data.transcript || '[Ingen transkripsjon returnert]');
+        transcript.innerHTML = '<strong>Rå transkripsjon – ikke en del av tilbudet</strong>\n\n' + escapeHtml(data.transcript || '[Ingen transkripsjon returnert]');
         transcript.style.display = 'block';
+        document.getElementById('checklist').style.display = 'block';
         document.getElementById('offerActions').style.display = 'block';
+        updateChecklist();
         status.textContent = '✅ Tilbudet er klart! Gjennomgå, juster priser, og send.';
       } catch (err) {
         status.textContent = '❌ Noe gikk galt: ' + err.message;
@@ -132,8 +148,24 @@
       }
     }
 
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+    function highlightReviewFields(value) {
+      const safe = escapeHtml(value);
+      return safe.replace(/(\[kr[^\]]*\]|\[merknad:[^\]]*\]|\[Firmanavn\]|\[Dato\]|\[Kundenavn\])/gi, '<span class="review-mark" contenteditable="true">$1</span>');
+    }
+    function updateChecklist() {
+      const boxes = [...document.querySelectorAll('#checklist input')];
+      document.getElementById('copyBtn').disabled = !boxes.every(box => box.checked);
+    }
+    document.querySelectorAll('#checklist input').forEach(box => box.addEventListener('change', updateChecklist));
+    document.addEventListener('input', event => {
+      if (event.target.classList?.contains('review-mark')) event.target.classList.remove('review-mark');
+    });
+
     document.getElementById('copyBtn').addEventListener('click', () => {
-      navigator.clipboard.writeText(offer.textContent);
+      navigator.clipboard.writeText(offer.innerText);
       document.getElementById('copyBtn').textContent = '✅ Kopiert!';
     });
     document.getElementById('newBtn').addEventListener('click', () => location.reload());
