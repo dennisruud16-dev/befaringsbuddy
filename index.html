@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BefaringsBuddy</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f5f6fa; min-height: 100vh;
+      display: flex; flex-direction: column;
+      align-items: center; padding: 20px;
+    }
+    .logo { font-size: 28px; font-weight: 700; color: #1a1a2e; margin: 20px 0 10px; }
+    .tagline { color: #666; margin-bottom: 30px; font-size: 15px; text-align: center; }
+    #recordBtn {
+      width: 160px; height: 160px; border-radius: 50%;
+      background: #2d6cdf; color: white; font-size: 18px; font-weight: 600;
+      border: none; cursor: pointer; box-shadow: 0 8px 24px rgba(45,108,223,0.4);
+      transition: all 0.2s;
+    }
+    #recordBtn.recording {
+      background: #e74c3c; animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse { 0%,100% {transform:scale(1);} 50% {transform:scale(1.06);} }
+    #status { margin: 20px 0; color: #555; text-align: center; min-height: 24px; }
+    #timer { font-size: 32px; font-weight: 600; color: #1a1a2e; margin: 10px 0; font-variant-numeric: tabular-nums; }
+    #offer {
+      display: none; background: white; border-radius: 16px; padding: 30px;
+      max-width: 640px; width: 100%; margin-top: 20px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1); white-space: pre-wrap;
+      line-height: 1.6; color: #1a1a2e; font-size: 15px;
+    }
+    #copyBtn, #newBtn {
+      margin: 15px 8px 0 0; padding: 12px 28px; border-radius: 10px;
+      border: none; font-size: 15px; font-weight: 600; cursor: pointer;
+    }
+    #copyBtn { background: #2d6cdf; color: white; }
+    #newBtn { background: #e0e0e0; color: #333; }
+    .hint { color: #999; font-size: 12px; margin-top: 30px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="logo">🏠 BefaringsBuddy</div>
+  <div class="tagline">Snakk om befaringen – få tilbudet skrevet for deg</div>
+
+  <button id="recordBtn">🎙️<br>Start opptak</button>
+  <div id="timer">00:00</div>
+  <div id="status">Trykk for å starte opptaket mens du går på befaring</div>
+
+  <div id="offer"></div>
+  <div style="display:none" id="offerActions">
+    <button id="copyBtn">📄 Kopier tilbudet</button>
+    <button id="newBtn">🔄 Nytt opptak</button>
+  </div>
+
+  <div class="hint">BefaringsBuddy lytter til befaringen din og skriver et sendeklart tilbud – i ditt format, med dine priser.</div>
+
+  <script>
+    let mediaRecorder, chunks = [], timerInterval, seconds = 0;
+    const recordBtn = document.getElementById('recordBtn');
+    const status = document.getElementById('status');
+    const timer = document.getElementById('timer');
+    const offer = document.getElementById('offer');
+
+    recordBtn.addEventListener('click', toggleRecording);
+
+    async function toggleRecording() {
+      if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+        chunks = [];
+        mediaRecorder.ondataavailable = e => chunks.push(e.data);
+        mediaRecorder.onstop = () => {
+          clearInterval(timerInterval);
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(chunks, { type: 'audio/webm' });
+          sendToServer(blob);
+        };
+        mediaRecorder.start();
+        seconds = 0; timer.textContent = '00:00';
+        timerInterval = setInterval(() => {
+          seconds++;
+          const m = String(Math.floor(seconds/60)).padStart(2,'0');
+          const s = String(seconds%60).padStart(2,'0');
+          timer.textContent = `${m}:${s}`;
+        }, 1000);
+        recordBtn.classList.add('recording');
+        recordBtn.innerHTML = '⬛<br>Stop';
+        status.textContent = 'Opptak pågår – snakk naturlig om alt du ser...';
+      } catch (err) {
+        status.textContent = 'Kunne ikke få tilgang til mikrofonen. Sjekk innstillinger.';
+      }
+    }
+
+    async function sendToServer(blob) {
+      recordBtn.style.display = 'none';
+      status.textContent = '⏳ Transkriberer og skriver tilbudet ditt...';
+      status.style.fontSize = '18px';
+
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': blob.type || 'audio/webm' },
+          body: blob
+        });
+        if (!res.ok) throw new Error(await res.text());
+        const data = await res.json();
+        offer.textContent = data.offer;
+        offer.style.display = 'block';
+        document.getElementById('offerActions').style.display = 'block';
+        status.textContent = '✅ Tilbudet er klart! Gjennomgå, juster priser, og send.';
+      } catch (err) {
+        status.textContent = '❌ Noe gikk galt: ' + err.message;
+        recordBtn.style.display = 'block';
+        recordBtn.classList.remove('recording');
+        recordBtn.innerHTML = '🎙️<br>Start opptak';
+      }
+    }
+
+    document.getElementById('copyBtn').addEventListener('click', () => {
+      navigator.clipboard.writeText(offer.textContent);
+      document.getElementById('copyBtn').textContent = '✅ Kopiert!';
+    });
+    document.getElementById('newBtn').addEventListener('click', () => location.reload());
+  </script>
+</body>
+</html>
